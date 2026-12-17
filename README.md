@@ -25,6 +25,18 @@ Connect Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCo
 
 </div>
 
+> **Personal fork** of [musistudio/claude-code-router](https://github.com/musistudio/claude-code-router), based on `v3.1.6`. Everything below the banner still describes upstream; the fork's own feature is summarized right here (full details in [README_zh.md](README_zh.md)).
+
+## ✨ Fork feature: Scenario chains (场景链)
+
+**One API key = one scenario = one drag-and-drop model priority chain.**
+
+The new sidebar "Scenarios" page turns per-key model routing into pure visual editing: each gateway API key gets a card, models inside it are reordered by dragging, and saving compiles the chain into standard router rules — the head model is forced for every request made with that key, and the gateway walks down the chain on any upstream failure (status ≥ 400). No engine changes; scenario rules live in the same Global Routing list and interoperate with hand-written rules.
+
+![Scenarios](blog/images/scenarios.png)
+
+---
+
 ## Why use Claude Code Router?
 
 Claude Code Router (CCR) is a local model gateway and control plane for coding agents. It gives Claude Code, Claude Design, Codex, Grok CLI, Kimi CLI, Kilo Code, OpenCode, Pi, ZCode, WorkBuddy, and compatible API clients **one stable local endpoint**, while you manage the providers, models, accounts, routing rules, and tools behind it from one place.
