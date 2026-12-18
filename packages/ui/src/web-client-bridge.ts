@@ -25,6 +25,9 @@ async function rpc(method: string, args: unknown[] = []): Promise<unknown> {
   } catch {
     payload = undefined;
   }
+  if (response.status === 401) {
+    requestWebAuthToken();
+  }
   if (!response.ok || !payload?.ok) {
     const message = payload && !payload.ok
       ? payload.error.message
@@ -186,4 +189,102 @@ const webClientBridge: CcrApi = {
 
 if (!window.ccr) {
   window.ccr = webClientBridge;
+}
+
+let webAuthGateShown = false;
+
+function webAuthGateCopy(): { description: string; error: string; placeholder: string; submit: string; title: string } {
+  const zh = (navigator.language ?? "").toLowerCase().startsWith("zh");
+  return zh
+    ? {
+        description: "这是 CCR Web 管理台的首次访问。请输入服务启动时打印的访问令牌（或环境变量 CCR_WEB_AUTH_TOKEN / .env 中配置的令牌）。",
+        error: "令牌无效，请检查后重试。",
+        placeholder: "访问令牌",
+        submit: "解锁",
+        title: "解锁 Claude Code Router"
+      }
+    : {
+        description: "First visit to the CCR web console. Enter the access token printed at startup (or the one configured via CCR_WEB_AUTH_TOKEN / .env).",
+        error: "Invalid token. Check it and try again.",
+        placeholder: "Access token",
+        submit: "Unlock",
+        title: "Unlock Claude Code Router"
+      };
+}
+
+async function probeWebAuthToken(token: string): Promise<boolean> {
+  try {
+    const response = await fetch(rpcEndpoint, {
+      body: JSON.stringify({ args: [], method: "getGatewayStatus" }),
+      headers: { "content-type": "application/json", [webAuthHeader]: token },
+      method: "POST"
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
+
+function requestWebAuthToken(): void {
+  if (webAuthGateShown || typeof document === "undefined") {
+    return;
+  }
+  webAuthGateShown = true;
+  const copy = webAuthGateCopy();
+  const overlay = document.createElement("div");
+  overlay.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(15,17,21,.55);backdrop-filter:blur(2px)");
+  const card = document.createElement("div");
+  card.setAttribute("style", "width:min(420px,calc(100vw-40px));box-sizing:border-box;padding:28px 26px;border-radius:14px;background:#fff;color:#1f2328;box-shadow:0 18px 48px rgba(15,23,42,.28);font:14px/1.6 -apple-system,'Segoe UI','Microsoft YaHei',sans-serif");
+  const title = document.createElement("h2");
+  title.textContent = copy.title;
+  title.setAttribute("style", "margin:0 0 8px;font-size:18px;font-weight:600");
+  const description = document.createElement("p");
+  description.textContent = copy.description;
+  description.setAttribute("style", "margin:0 0 18px;font-size:12.5px;line-height:1.7;color:#57606a");
+  const input = document.createElement("input");
+  input.type = "password";
+  input.placeholder = copy.placeholder;
+  input.autofocus = true;
+  input.setAttribute("style", "box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #d0d7de;border-radius:8px;font-size:14px;outline:none");
+  const error = document.createElement("p");
+  error.textContent = "";
+  error.setAttribute("style", "min-height:20px;margin:8px 0 0;font-size:12px;color:#c0392b");
+  const submit = document.createElement("button");
+  submit.textContent = copy.submit;
+  submit.setAttribute("style", "margin-top:10px;width:100%;padding:10px 12px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-size:14px;font-weight:600;cursor:pointer");
+  let busy = false;
+  async function unlock(): Promise<void> {
+    if (busy) {
+      return;
+    }
+    const token = input.value.trim();
+    if (!token) {
+      return;
+    }
+    busy = true;
+    submit.disabled = true;
+    const ok = await probeWebAuthToken(token);
+    if (ok) {
+      writeStoredWebAuthToken(token);
+      window.location.reload();
+      return;
+    }
+    busy = false;
+    submit.disabled = false;
+    error.textContent = copy.error;
+  }
+  submit.addEventListener("click", () => void unlock());
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      void unlock();
+    }
+  });
+  card.append(title, description, input, error, submit);
+  overlay.append(card);
+  const mount = () => document.body.appendChild(overlay);
+  if (document.body) {
+    mount();
+  } else {
+    document.addEventListener("DOMContentLoaded", mount);
+  }
 }
