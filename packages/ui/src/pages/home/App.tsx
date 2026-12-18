@@ -180,7 +180,7 @@ function canInstallExtensionCandidate(candidate: PluginInstallCandidate): boolea
 }
 
 function App() {
-  const [activeView, setActiveView] = useState<ViewId>("onboarding");
+  const [activeView, setActiveView] = useState<ViewId>("overview");
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStepId>(() => getDefaultOnboardingStep(fallbackConfig));
   const [onboardingFinished, setOnboardingFinished] = useState(() => !window.ccr);
   const [onboardingProfileConfirmed, setOnboardingProfileConfirmed] = useState(() => !window.ccr);
@@ -356,9 +356,10 @@ function App() {
       .then((finished) => {
         setOnboardingFinished(finished);
         setOnboardingProfileConfirmed(finished);
-        setActiveView(finished ? "overview" : "onboarding");
+        // fork: skip the forced onboarding wizard — land on the dashboard and let users go to Providers directly
+        setActiveView("overview");
       })
-      .catch(() => setActiveView("onboarding"))
+      .catch(() => setActiveView("overview"))
       .finally(() => setOnboardingStatusLoaded(true));
     void window.ccr.getPluginMarketplace().then(setPluginMarketplace).catch(() => setPluginMarketplace([]));
     const unsubscribeOpenSettings = window.ccr.onOpenSettingsRequest(openSettingsDialog);
