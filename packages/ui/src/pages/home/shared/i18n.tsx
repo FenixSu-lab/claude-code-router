@@ -218,6 +218,10 @@ export const appCopy: Record<ResolvedLanguage, AppCopy> = {
       primaryNavigation: "Primary navigation"
     },
     text: {
+      "Popular providers": "Popular providers",
+      "Claude API Config": "Claude API Config",
+      "Found ANTHROPIC_BASE_URL with an API key in the Claude Code settings file. Click Import to add it as a gateway provider.": "Found ANTHROPIC_BASE_URL with an API key in the Claude Code settings file. Click Import to add it as a gateway provider.",
+      "Found ANTHROPIC_BASE_URL in the Claude Code settings file, but no API key. Add the key after importing.": "Found ANTHROPIC_BASE_URL in the Claude Code settings file, but no API key. Add the key after importing.",
       "Stale scenario rules removed": "Stale scenario rules removed",
       "Each API key is one scenario. Drag models to set the priority order: the top model is used by default, and on an upstream failure the gateway walks down the chain.": "Each API key is one scenario. Drag models to set the priority order: the top model is used by default, and on an upstream failure the gateway walks down the chain.",
       "Changes are saved to Global Routing rules and take effect immediately.": "Changes are saved to Global Routing rules and take effect immediately.",
@@ -870,6 +874,10 @@ export const appCopy: Record<ResolvedLanguage, AppCopy> = {
       primaryNavigation: "主导航"
     },
     text: {
+      "Popular providers": "常用供应商",
+      "Claude API Config": "Claude API 配置",
+      "Found ANTHROPIC_BASE_URL with an API key in the Claude Code settings file. Click Import to add it as a gateway provider.": "检测到 Claude Code 配置文件中已设置 ANTHROPIC_BASE_URL 和 API Key，点击导入即可添加为网关供应商。",
+      "Found ANTHROPIC_BASE_URL in the Claude Code settings file, but no API key. Add the key after importing.": "检测到 Claude Code 配置中的 ANTHROPIC_BASE_URL，但未发现 API Key，导入后请补填密钥。",
       "Stale scenario rules removed": "已清理失效的场景规则",
       "Each API key is one scenario. Drag models to set the priority order: the top model is used by default, and on an upstream failure the gateway walks down the chain.": "一把 API 密钥就是一个场景：拖拽模型设定优先级，排第一的模型默认生效，上游失败时网关按链依次降级。",
       "Changes are saved to Global Routing rules and take effect immediately.": "调整会保存为全局路由规则并即时生效。",

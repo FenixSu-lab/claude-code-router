@@ -435,3 +435,74 @@ function keychainErrorMessage(error: unknown): string | undefined {
   }
   return failure?.status === undefined ? String(error) : `security exited ${failure.status}`;
 }
+
+const claudeSettingsLoopbackHosts = new Set(["127.0.0.1", "localhost", "::1", "0.0.0.0", "[::1]"]);
+
+function readClaudeSettingsEnv(): { baseUrl: string; apiKey: string; models: string[]; file: string } | undefined {
+  const configDir = process.env.CLAUDE_CONFIG_DIR?.trim();
+  const file = configDir ? path.join(configDir, "settings.json") : path.join(os.homedir(), ".claude", "settings.json");
+  const settings = readJsonRecord(file);
+  const env = isRecord(settings?.env) ? settings.env : undefined;
+  if (!env) {
+    return undefined;
+  }
+  const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+  const baseUrl = (text(env.ANTHROPIC_BASE_URL) || text(env.ANTHROPIC_API_BASE_URL)).replace(/\/+$/, "");
+  if (!baseUrl) {
+    return undefined;
+  }
+  let hostname = "";
+  try {
+    hostname = new URL(baseUrl).hostname.toLowerCase();
+  } catch {
+    return undefined;
+  }
+  // A loopback base URL means Claude Code already points at a local gateway
+  // (typically CCR itself); importing it back would create a routing loop.
+  if (claudeSettingsLoopbackHosts.has(hostname)) {
+    return undefined;
+  }
+  const apiKey = text(env.ANTHROPIC_AUTH_TOKEN) || text(env.ANTHROPIC_API_KEY);
+  const models = uniqueStrings([text(env.ANTHROPIC_MODEL), text(env.ANTHROPIC_SMALL_FAST_MODEL)].filter(Boolean));
+  return { apiKey, baseUrl, file, hostname, models } as { apiKey: string; baseUrl: string; file: string; hostname: string; models: string[] };
+}
+
+export function claudeSettingsEnvCandidate(): LocalAgentProviderCandidate {
+  const found = readClaudeSettingsEnv();
+  if (!found) {
+    return missingCandidate("claude-code", "claude-code-env", "Claude API Config", "anthropic_messages", claudeDefaultModels);
+  }
+  return {
+    detail: found.apiKey
+      ? "Found ANTHROPIC_BASE_URL with an API key in the Claude Code settings file. Click Import to add it as a gateway provider."
+      : "Found ANTHROPIC_BASE_URL in the Claude Code settings file, but no API key. Add the key after importing.",
+    id: "claude-code-env",
+    importable: true,
+    kind: "claude-code",
+    models: found.models.length ? found.models : claudeDefaultModels,
+    name: "Claude API Config",
+    protocol: "anthropic_messages",
+    sourceFile: found.file,
+    status: "available"
+  };
+}
+
+export function importClaudeSettingsEnvProvider(candidate: LocalAgentProviderCandidate, providerNames: string[]): LocalAgentProviderImportResult {
+  const found = readClaudeSettingsEnv();
+  if (!found) {
+    throw new Error("No importable ANTHROPIC_BASE_URL was found in the Claude Code settings file.");
+  }
+  const provider = providerPayload(candidate, uniqueProviderName(providerNames, "Claude API Config"), found.baseUrl);
+  // Pin the Anthropic Messages capability from the settings file so a failed
+  // or absent protocol probe cannot silently downgrade the provider to the
+  // default OpenAI protocol.
+  const withCapability = {
+    ...provider,
+    capabilities: [{ baseUrl: found.baseUrl, source: "preset" as const, type: "anthropic_messages" as const }]
+  };
+  return {
+    candidate,
+    provider: found.apiKey ? { ...withCapability, apiKey: found.apiKey } : withCapability,
+    providerPlugins: []
+  };
+}

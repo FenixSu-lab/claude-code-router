@@ -2022,6 +2022,10 @@ export function AddProviderForm({
     { iconUrl: draft.icon, label: t("Other / custom API endpoint"), value: customProviderPresetId },
     ...getProviderPresets().map((preset) => ({ label: t(preset.name), preset, value: preset.id }))
   ];
+  const popularPresetIds = ["deepseek", "zhipu-cn-general", "moonshot", "bailian", "siliconflow", "minimax-cn", "xiaomi", "openai", "anthropic", "openrouter"];
+  const popularProviderOptions = popularPresetIds
+    .map((id) => providerPresetOptions.find((option) => option.value === id))
+    .filter((option): option is ProviderPresetComboboxOption => Boolean(option));
   const selectableProtocols = manualProtocolDetection
     ? providerProtocolOptions.map((option) => option.value)
     : providerSelectableProtocolsFromProbe(probe);
@@ -2271,6 +2275,26 @@ export function AddProviderForm({
                   providerPlugins={localAgentProviderPlugins}
                   providers={providers}
                 />
+                <div className="block min-w-0 space-y-1.5 sm:col-span-2">
+                  <span className="block truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("Popular providers")}</span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {popularProviderOptions.map((option) => (
+                      <button
+                        className={cn(
+                          "flex min-w-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] transition",
+                          draft.presetId === option.value
+                            ? "border-primary/50 bg-primary/10 text-primary"
+                            : "border-border bg-background text-muted-foreground hover:border-primary/30 hover:text-foreground"
+                        )}
+                        onClick={() => updatePreset(option.value)}
+                        type="button"
+                      >
+                        <ProviderPresetIcon className="h-4 w-4 shrink-0 rounded-[4px]" iconUrl={option.iconUrl} preset={option.preset} />
+                        <span className="truncate">{option.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="block min-w-0 space-y-1 sm:col-span-2">
                   <span className="block truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{t("Select preset provider")}</span>
                   <ProviderPresetCombobox

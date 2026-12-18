@@ -5,7 +5,7 @@ import type {
   LocalAgentProviderProbeRequest,
   LocalAgentProviderProbeResult
 } from "@ccr/core/contracts/app";
-import { claudeCodeCandidate, importClaudeCodeProvider } from "@ccr/core/agents/local-providers/claude-code";
+import { claudeCodeCandidate, claudeSettingsEnvCandidate, importClaudeSettingsEnvProvider, importClaudeCodeProvider } from "@ccr/core/agents/local-providers/claude-code";
 import { codexCandidate, importCodexProvider, probeCodexProvider } from "@ccr/core/agents/local-providers/codex";
 import { grokCandidate, importGrokProvider } from "@ccr/core/agents/local-providers/grok";
 import { importKimiProvider, kimiCandidates } from "@ccr/core/agents/local-providers/kimi";
@@ -23,6 +23,7 @@ export function getLocalAgentProviderCandidates(): LocalAgentProviderCandidate[]
   return [
     codexCandidate(),
     claudeCodeCandidate(),
+    claudeSettingsEnvCandidate(),
     grokCandidate(),
     ...kimiCandidates(),
     ...opencodeCandidates(),
@@ -43,7 +44,9 @@ export async function importLocalAgentProvider(request: LocalAgentProviderImport
     return importCodexProvider(candidate, request.providerNames ?? []);
   }
   if (candidate.kind === "claude-code") {
-    return importClaudeCodeProvider(candidate, request.providerNames ?? []);
+    return candidate.id === "claude-code-env"
+      ? importClaudeSettingsEnvProvider(candidate, request.providerNames ?? [])
+      : importClaudeCodeProvider(candidate, request.providerNames ?? []);
   }
   if (candidate.kind === "grok") {
     return importGrokProvider(candidate, request.providerNames ?? []);
