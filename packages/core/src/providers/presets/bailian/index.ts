@@ -3,6 +3,7 @@ import { defaultProviderAccountConfig, type ProviderPreset } from "@ccr/core/pro
 export const bailianProviderPreset: ProviderPreset = {
   account: defaultProviderAccountConfig,
   aliases: ["qwen", "dashscope", "bailian", "alibaba"],
+  defaultModels: ["qwen3-coder-plus", "qwen3-max", "qwen-plus"],
   endpoints: [
     {
       baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1",

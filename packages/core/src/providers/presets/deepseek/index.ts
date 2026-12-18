@@ -40,6 +40,7 @@ const deepSeekProviderAccountConfig: ProviderAccountConfig = {
 export const deepSeekProviderPreset: ProviderPreset = {
   account: deepSeekProviderAccountConfig,
   aliases: ["deepseek"],
+  defaultModels: ["deepseek-chat", "deepseek-reasoner"],
   endpoints: [
     {
       baseUrl: "https://api.deepseek.com",

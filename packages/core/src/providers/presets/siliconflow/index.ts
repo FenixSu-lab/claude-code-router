@@ -40,6 +40,7 @@ const siliconFlowProviderAccountConfig: ProviderAccountConfig = {
 export const siliconFlowProviderPreset: ProviderPreset = {
   account: siliconFlowProviderAccountConfig,
   aliases: ["siliconflow"],
+  defaultModels: ["deepseek-ai/DeepSeek-V3", "Qwen/Qwen3-235B-A22B-Thinking-2507"],
   endpoints: [
     {
       baseUrl: "https://api.siliconflow.cn/v1",
